@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NETRUNNER // PAUL LUKIC</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Google Fonts: Orbitron and Share Tech Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- External Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+    <!-- VISUAL FILTERS -->
+    <div class="scanlines"></div>
+    <div class="blackwall-overlay"></div>
+
+    <!-- 3D BACKGROUND -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- MAIN INTERFACE HUD -->
+    <div id="main-interface">
+        
+        <!-- SIDEBAR (Becomes Header on Mobile) -->
+        <aside class="hud-panel p-4 md:p-6 flex flex-col gap-4 md:gap-6 md:h-full overflow-hidden shrink-0">
+            <div class="text-center border-b border-gray-800 pb-4 flex md:block items-center gap-4 md:gap-0">
+                <!-- Avatar -->
+                <div class="relative group cursor-pointer shrink-0">
+                    <div class="w-16 h-16 md:w-24 md:h-24 mx-auto flex items-center justify-center relative bg-black border border-red-900 rounded-sm overflow-hidden">
+                        <!-- Glitch Image Effect -->
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-20"></div>
+                        <i data-lucide="skull" class="w-8 h-8 md:w-12 md:h-12 text-red-600 z-10 animate-pulse"></i>
+                    </div>
+                </div>
+                
+                <div class="text-left md:text-center grow">
+                    <h1 class="text-xl md:text-2xl font-bold tracking-widest text-white holographic-text mt-0 md:mt-4">PAUL LUKIC</h1>
+                    <div class="flex items-center md:justify-center gap-2 mt-1">
+                        <div class="w-2 h-2 bg-red-600 rounded-full animate-ping"></div>
+                        <p class="text-[10px] text-red-500 tracking-[0.2em]">NETRUNNER // V.2.077</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav (Grid on mobile) -->
+            <nav class="flex flex-col gap-2 md:gap-3">
+                <button onclick="switchTab('profile')" class="nav-btn py-3 px-4 text-left flex items-center justify-center md:justify-start gap-2 md:gap-3 active text-xs md:text-sm" id="btn-profile">
+                    <i data-lucide="fingerprint" class="w-4 h-4"></i> <span class="hidden md:inline">IDENTITY</span><span class="md:hidden">ID</span>
+                </button>
+                <button onclick="switchTab('skills')" class="nav-btn py-3 px-4 text-left flex items-center justify-center md:justify-start gap-2 md:gap-3 text-xs md:text-sm" id="btn-skills">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> <span class="hidden md:inline">CAPABILITIES</span><span class="md:hidden">SKILLS</span>
+                </button>
+                <button onclick="switchTab('ops')" class="nav-btn py-3 px-4 text-left flex items-center justify-center md:justify-start gap-2 md:gap-3 text-xs md:text-sm" id="btn-ops">
+                    <i data-lucide="activity" class="w-4 h-4"></i> <span class="hidden md:inline">OPERATIONS</span><span class="md:hidden">OPS</span>
+                </button>
+            </nav>
+
+            <!-- Footer Info -->
+            <div class="mt-auto text-[10px] text-gray-600 border-t border-gray-900 pt-4 hidden md:block">
+                <div class="flex justify-between mb-1">
+                    <span>ICE_BREAKER</span>
+                    <span class="text-red-500">ACTIVE</span>
+                </div>
+                <div class="flex justify-between mb-2">
+                    <span>RAM_USAGE</span>
+                    <span class="text-red-500 glitch-text">98%</span>
+                </div>
+                <div class="flex gap-4 mt-2 justify-center">
+                     <a href="https://github.com/paullukic" target="_blank" rel="noopener" class="hover:text-red-500 transition-colors"><i data-lucide="github" class="w-4 h-4"></i></a>
+                     <a href="https://www.linkedin.com/in/paul-lukic/" target="_blank" rel="noopener" class="hover:text-red-500 transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+                </div>
+                <div class="mt-3 flex justify-center">
+                    <a href="Paul_Lukic_CV.pdf" class="text-red-400 hover:text-red-300 underline">Download CV (PDF)</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="hud-panel p-4 md:p-8 relative overflow-y-auto h-full scroll-smooth" id="content-area">
+            
+            <!-- DECORATIVE HEADER -->
+            <div class="absolute top-0 right-0 p-2 text-[10px] text-gray-600 font-mono flex gap-4">
+                <span class="hidden md:inline">BLACKWALL_PROXY: <span class="text-red-600 animate-pulse">DETECTED</span></span>
+                <span>7390-2921-PL</span>
+            </div>
+
+            <!-- PROFILE SECTION -->
+            <div id="profile" class="section-content active">
+                <h2 class="text-2xl md:text-4xl mb-6 md:mb-8 text-white tracking-tighter border-b border-gray-800 pb-4">
+                    <span class="text-red-600 opacity-80">01 //</span> IDENTITY_FILE
+                </h2>
+                
+                <div class="grid lg:grid-cols-3 gap-6 md:gap-8">
+                    <div class="lg:col-span-2">
+                        <div class="bg-black bg-opacity-40 p-4 md:p-6 border-l-2 border-red-600 mb-6">
+                            <p class="mb-4 leading-relaxed text-gray-300 font-light text-sm md:text-base">
+                                Full Stack Developer with <span class="text-white font-bold">5+ years of experience</span> across startups and enterprise projects. Known for shipping feature-rich, user-focused products with speed and precision. Proven track record leading frontend and backend initiatives, mentoring engineers, and scaling applications.
+                            </p>
+                            <p class="text-gray-500 text-xs md:text-sm font-mono">
+                                > SPECIALIZATION: React, Redux, Svelte, Spring Boot, Firebase, Cyber Sec<br>
+                                > CURRENT_OBJ: Building scalable systems & delightful UX<br>
+                                > CONTACT: <a href="mailto:paul.lukic94@gmail.com" class="text-red-400 hover:text-red-300">paul.lukic94@gmail.com</a>
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-black p-3 border border-gray-800">
+                                <span class="text-[10px] text-red-500 block mb-1 tracking-widest">CLASS</span>
+                                <span class="text-white text-sm">Full Stack / Sec</span>
+                            </div>
+                            <div class="bg-black p-3 border border-gray-800">
+                                <span class="text-[10px] text-red-500 block mb-1 tracking-widest">BASE</span>
+                                <span class="text-white text-sm">Novi Sad</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                         <div class="border border-gray-800 p-4 bg-black bg-opacity-80">
+                             <h3 class="text-xs text-red-600 font-bold mb-4 tracking-widest border-b border-red-900 pb-2">SYSTEM_DIAGNOSTICS</h3>
+                             <ul class="space-y-3 text-xs font-mono text-gray-400">
+                                <li class="flex justify-between"><span>PROBLEM_SOLVING</span> <span class="text-red-400">[HIGH]</span></li>
+                                <li class="flex justify-between"><span>ADAPTABILITY</span> <span class="text-red-400">[HIGH]</span></li>
+                                <li class="flex justify-between"><span>LEADERSHIP</span> <span class="text-red-400">[READY]</span></li>
+                                <li class="flex justify-between"><span>PEN_TESTING</span> <span class="text-red-400">[CERTIFIED]</span></li>
+                             </ul>
+                         </div>
+                    </div>
+                </div>
+
+                <h3 class="text-lg md:text-xl mt-6 md:mt-8 mb-4 text-white"><span class="text-red-600">></span> SECURITY_CLEARANCE</h3>
+                <div class="flex flex-col md:flex-row flex-wrap gap-4">
+                    <div class="bg-black border border-gray-800 p-3 flex items-center gap-3 grow md:grow-0">
+                        <i data-lucide="shield-alert" class="text-red-600"></i>
+                        <div>
+                            <div class="text-white font-bold text-sm">CompTIA PenTest+</div>
+                            <div class="text-xs text-gray-500">TryHackMe Verified</div>
+                        </div>
+                    </div>
+                    <div class="bg-black border border-gray-800 p-3 flex items-center gap-3 grow md:grow-0">
+                        <i data-lucide="lock" class="text-red-600"></i>
+                        <div>
+                            <div class="text-white font-bold text-sm">Jr. Penetration Tester</div>
+                            <div class="text-xs text-gray-500">TryHackMe Verified</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- LANGUAGES -->
+                <h3 class="text-lg md:text-xl mt-6 md:mt-8 mb-3 text-white"><span class="text-red-600">></span> LANGUAGES</h3>
+                <div class="flex flex-wrap gap-2 text-[10px]">
+                    <span class="bg-black border border-gray-800 px-2 py-1 text-gray-300">English – C1</span>
+                    <span class="bg-black border border-gray-800 px-2 py-1 text-gray-300">Serbian – Native</span>
+                </div>
+
+                <!-- WORK AUTH / PREFERENCES -->
+                <div class="mt-4 grid grid-cols-2 gap-4 max-w-md">
+                    <div class="bg-black p-3 border border-gray-800">
+                        <span class="text-[10px] text-red-500 block mb-1 tracking-widest">WORK_AUTH</span>
+                        <span class="text-white text-sm">EU / Remote</span>
+                    </div>
+                    <div class="bg-black p-3 border border-gray-800">
+                        <span class="text-[10px] text-red-500 block mb-1 tracking-widest">PREFERENCES</span>
+                        <span class="text-white text-sm">Security / Full‑Stack / Frontend</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SKILLS SECTION -->
+            <div id="skills" class="section-content">
+                <h2 class="text-2xl md:text-4xl mb-6 md:mb-8 text-white tracking-tighter border-b border-gray-800 pb-4">
+                    <span class="text-red-600 opacity-80">02 //</span> CAPABILITIES
+                </h2>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Core Languages -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">CORE_LANGUAGES</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#JAVASCRIPT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#TYPESCRIPT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#JAVA</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#PYTHON</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#GO</span>
+                        </div>
+                    </div>
+
+                    <!-- Frontend Stack -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">FRONTEND_STACK</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#REACT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#REDUX</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SVELTE</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#NEXTJS</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#TAILWIND</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#TIPTAP</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#KNOCKOUT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#CANVAS</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#HTML5</span>
+                        </div>
+                    </div>
+
+                    <!-- Backend & Services -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">BACKEND_&_SERVICES</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SPRING_BOOT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#FIREBASE_AUTH</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#FIREBASE_FUNCTIONS</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SANITY_CMS</span>
+                        </div>
+                    </div>
+
+                    <!-- Data Layers -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">DATA_LAYERS</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#MYSQL</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#FIRESTORE</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#POSTGRES</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SUPABASE</span>
+                        </div>
+                    </div>
+
+                    <!-- Platforms -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">PLATFORMS</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#VERCEL</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#FIREBASE</span>
+                        </div>
+                    </div>
+
+                    <!-- Systems -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">SYSTEMS</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#WINDOWS</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#LINUX</span>
+                        </div>
+                    </div>
+
+                    <!-- Browser & UX -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">BROWSER_&_UX</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#CHROME_API</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#CHROME_EXT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#PDF_JS</span>
+                        </div>
+                    </div>
+
+                    <!-- Product & Ops -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">PRODUCT_&_OPS</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#GIT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#MAVEN</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#ANALYTICS</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SEO</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SENTRY</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#GLITCHTIP</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#FIGMA</span>
+                        </div>
+                    </div>
+
+                    <!-- Cybersec Toolkit -->
+                    <div>
+                        <h3 class="text-[10px] text-red-500 mb-3 tracking-[0.2em] border-l-2 border-red-500 pl-2">CYBERSEC_TOOLKIT</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#NMAP</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#BURP</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#DIRB</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#FFUF</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#NETCAT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#HYDRA</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#SUBLIST3R</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#NIKTO</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#OSINT</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#GOOGLE_DORKS</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#BASH_SCRIPTING</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#PENTEST</span>
+                            <span class="bg-red-900 bg-opacity-20 text-red-400 px-2 py-1 text-[10px] border border-red-900">#RED_TEAM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE / OPERATIONS SECTION (CV placeholders) -->
+            <div id="ops" class="section-content">
+                <h2 class="text-2xl md:text-4xl mb-6 md:mb-8 text-white tracking-tighter border-b border-gray-800 pb-4">
+                    <span class="text-red-600 opacity-80">03 //</span> OPERATIONS_LOG
+                </h2>
+                <div class="space-y-8">
+                    <!-- EXPERIENCE -->
+                    <section class="bg-black bg-opacity-40 p-4 md:p-6 border-l-2 border-red-600">
+                        <h3 class="text-xs text-red-500 tracking-[0.3em] mb-4 font-bold">EXPERIENCE</h3>
+                        <div class="grid gap-4 md:gap-6">
+                            <!-- Experience 1 -->
+                            <div class="project-card p-4 md:p-6 group cursor-pointer" onclick="window.open('https://igelphone.de/', '_blank')">
+                                <div class="flex flex-col md:flex-row justify-between items-start mb-3 gap-2">
+                                    <div>
+                                        <h3 class="text-lg md:text-xl font-bold text-white group-hover:text-red-500 transition-colors">IGEL PHONE</h3>
+                                        <p class="text-[10px] md:text-xs text-gray-500">FULL STACK DEVELOPER</p>
+                                    </div>
+                                    <span class="text-[10px] bg-red-900 text-red-100 px-2 py-1 self-start">2025</span>
+                                </div>
+                                <p class="text-xs md:text-sm text-gray-400 mb-4">
+                                    Developed full-stack telecommunications platform with bilingual (Serbian/German) website, admin dashboard, and serverless functions. Implemented ISR, automated email notifications, multilingual content management, and deployed on Vercel + Firebase.
+                                </p>
+                                <div class="flex gap-2 border-t border-gray-800 pt-3 flex-wrap">
+                                    <span class="text-[10px] text-gray-500">#NEXTJS</span>
+                                    <span class="text-[10px] text-gray-500">#TYPESCRIPT</span>
+                                    <span class="text-[10px] text-gray-500">#SANITY_CMS</span>
+                                    <span class="text-[10px] text-gray-500">#FIREBASE</span>
+                                    <span class="text-[10px] text-gray-500">#TAILWIND</span>
+                                </div>
+                            </div>
+
+                            <!-- Experience 2 -->
+                            <div class="project-card p-4 md:p-6 group cursor-pointer" onclick="window.open('https://collabwriting.com/', '_blank')">
+                                <div class="flex flex-col md:flex-row justify-between items-start mb-3 gap-2">
+                                    <div>
+                                        <h3 class="text-lg md:text-xl font-bold text-white group-hover:text-red-500 transition-colors">COLLABWRITING</h3>
+                                        <p class="text-[10px] md:text-xs text-gray-500">FULL STACK DEVELOPER</p>
+                                    </div>
+                                    <span class="text-[10px] bg-red-900 text-red-100 px-2 py-1 self-start">MAR 2023 - MAY 2025</span>
+                                </div>
+                                <p class="text-xs md:text-sm text-gray-400 mb-4">
+                                    Led end-to-end development of research collaboration platform from prototype to production with hundreds of users. Rebuilt text-highlighting engine 4x, created custom PDF viewer with CORS bypass, launched Chrome extension, integrated Kindle sync, Tiptap editor, fuzzy AI search, analytics dashboards, and mentored junior engineers.
+                                </p>
+                                <div class="flex gap-2 border-t border-gray-800 pt-3 flex-wrap">
+                                    <span class="text-[10px] text-gray-500">#SVELTE</span>
+                                    <span class="text-[10px] text-gray-500">#FIREBASE</span>
+                                    <span class="text-[10px] text-gray-500">#CHROME_EXT</span>
+                                    <span class="text-[10px] text-gray-500">#PDF_JS</span>
+                                    <span class="text-[10px] text-gray-500">#TIPTAP</span>
+                                    <span class="text-[10px] text-gray-500">#ANALYTICS</span>
+                                </div>
+                            </div>
+
+                            <!-- Experience 3 -->
+                            <div class="project-card p-4 md:p-6 group cursor-pointer" onclick="window.open('https://gastarbajter24.de/', '_blank')">
+                                <div class="flex flex-col md:flex-row justify-between items-start mb-3 gap-2">
+                                    <div>
+                                        <h3 class="text-lg md:text-xl font-bold text-white group-hover:text-red-500 transition-colors">GASTARBAJTER24.DE</h3>
+                                        <p class="text-[10px] md:text-xs text-gray-500">TECH CONSULTANT & FULL STACK</p>
+                                    </div>
+                                    <span class="text-[10px] bg-red-900 text-red-100 px-2 py-1 self-start">FEB 2024 - APR 2024</span>
+                                </div>
+                                <p class="text-xs md:text-sm text-gray-400 mb-4">
+                                    Launched MVP from scratch using Svelte & Firebase, reaching 150 MAUs in 6 months. Built listings, multilingual support, role-based permissions, image compression, and SEO optimization resulting in 200% search visibility increase.
+                                </p>
+                                <div class="flex gap-2 border-t border-gray-800 pt-3 flex-wrap">
+                                    <span class="text-[10px] text-gray-500">#SVELTE</span>
+                                    <span class="text-[10px] text-gray-500">#FIREBASE</span>
+                                    <span class="text-[10px] text-gray-500">#SEO</span>
+                                    <span class="text-[10px] text-gray-500">#ANALYTICS</span>
+                                </div>
+                            </div>
+
+                            <!-- Experience 4 -->
+                            <div class="project-card p-4 md:p-6 group">
+                                <div class="flex flex-col md:flex-row justify-between items-start mb-3 gap-2">
+                                    <div>
+                                        <h3 class="text-lg md:text-xl font-bold text-white">TEODESK</h3>
+                                        <p class="text-[10px] md:text-xs text-gray-500">FULL STACK DEVELOPER</p>
+                                    </div>
+                                    <span class="text-[10px] bg-red-900 text-red-100 px-2 py-1 self-start">MAR 2020 - AUG 2023</span>
+                                </div>
+                                <p class="text-xs md:text-sm text-gray-400 mb-4">
+                                    Built interactive project timeline with multi-select task logic for telco infrastructure digitalization. Maintained backend logic & UI consistency using Spring Boot + MySQL. Developed React + Redux features for internal business tools.
+                                </p>
+                                <div class="flex gap-2 border-t border-gray-800 pt-3 flex-wrap">
+                                    <span class="text-[10px] text-gray-500">#REACT</span>
+                                    <span class="text-[10px] text-gray-500">#REDUX</span>
+                                    <span class="text-[10px] text-gray-500">#KNOCKOUT</span>
+                                    <span class="text-[10px] text-gray-500">#SPRING_BOOT</span>
+                                    <span class="text-[10px] text-gray-500">#MYSQL</span>
+                                </div>
+                            </div>
+
+                            <!-- Experience 5 -->
+                            <div class="project-card p-4 md:p-6 group">
+                                <div class="flex flex-col md:flex-row justify-between items-start mb-3 gap-2">
+                                    <div>
+                                        <h3 class="text-lg md:text-xl font-bold text-white">4BEES (FREELANCE)</h3>
+                                        <p class="text-[10px] md:text-xs text-gray-500">HTML GAME DEVELOPER</p>
+                                    </div>
+                                    <span class="text-[10px] bg-red-900 text-red-100 px-2 py-1 self-start">MAR 2023 - MAY 2023</span>
+                                </div>
+                                <p class="text-xs md:text-sm text-gray-400 mb-4">
+                                    Built branded browser-based games for clients like Marlboro and Cocta with smooth animations and strong UI under tight timelines.
+                                </p>
+                                <div class="flex gap-2 border-t border-gray-800 pt-3 flex-wrap">
+                                    <span class="text-[10px] text-gray-500">#JAVASCRIPT</span>
+                                    <span class="text-[10px] text-gray-500">#CANVAS</span>
+                                    <span class="text-[10px] text-gray-500">#HTML5</span>
+                                    <span class="text-[10px] text-gray-500">#ANIMATION</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SKILLS SUMMARY -->
+                    <section class="bg-black bg-opacity-40 p-4 md:p-6 border-l-2 border-red-600">
+                        <h3 class="text-xs text-red-500 tracking-[0.3em] mb-4 font-bold">EXPERTISE</h3>
+                        <div class="grid md:grid-cols-2 gap-4 text-gray-300 text-xs font-mono">
+                            <div>
+                                <span class="text-white font-bold block mb-2">Languages & Frameworks</span>
+                                <p class="text-[11px] text-gray-400">JavaScript (ES6+), React, Redux, Svelte, Knockout.js, Java, Python, Spring Boot, MySQL</p>
+                            </div>
+                            <div>
+                                <span class="text-white font-bold block mb-2">Tools & Platforms</span>
+                                <p class="text-[11px] text-gray-400">Git, Maven, Firebase, Figma, Glitchtip, Sentry, Chrome Extensions, Canvas, PDF.js, Tiptap</p>
+                            </div>
+                            <div>
+                                <span class="text-white font-bold block mb-2">Specializations</span>
+                                <p class="text-[11px] text-gray-400">Full Stack Development, SaaS Architecture, SEO Optimization, Analytics, Large-Scale Web Applications</p>
+                            </div>
+                            <div>
+                                <span class="text-white font-bold block mb-2">Soft Skills</span>
+                                <p class="text-[11px] text-gray-400">Leadership, Mentoring, Fast Learner, Problem Solver, Team Player, Calm Under Pressure</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CERTIFICATIONS -->
+                    <section class="bg-black bg-opacity-40 p-4 md:p-6 border-l-2 border-red-600">
+                        <h3 class="text-xs text-red-500 tracking-[0.3em] mb-4 font-bold">CERTIFICATIONS</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <a href="https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-BSH7Q3NKOE.png" target="_blank" rel="noopener" class="border border-gray-800 p-3 bg-black bg-opacity-60 hover:border-red-600 transition-colors cursor-pointer">
+                                <div class="text-white text-sm font-bold">CompTIA PenTest+</div>
+                                <div class="text-[10px] text-red-400">TryHackMe • Penetration Testing & Simulated Attacks</div>
+                            </a>
+                            <a href="https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-A3HEPLUMZB.png" target="_blank" rel="noopener" class="border border-gray-800 p-3 bg-black bg-opacity-60 hover:border-red-600 transition-colors cursor-pointer">
+                                <div class="text-white text-sm font-bold">Jr. Penetration Tester</div>
+                                <div class="text-[10px] text-red-400">TryHackMe • Web App & Infrastructure Security</div>
+                            </a>
+                        </div>
+                        <div class="mt-4 p-3 border-l-2 border-red-900 bg-red-900 bg-opacity-10">
+                            <p class="text-[10px] text-red-300 leading-relaxed font-mono">
+                                <i data-lucide="shield-alert" class="w-3 h-3 inline mr-1"></i> Active in ethical hacking community • Contributor to <a href="https://paxhax.notion.site/" target="_blank" class="text-red-400 hover:text-red-300">paxhax.notion.site</a>
+                            </p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- External Scripts -->
+    <script src="js/blackwallShader.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/textGlitch.js"></script>
+</body>
+</html>
